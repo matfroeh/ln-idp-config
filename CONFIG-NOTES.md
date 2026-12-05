@@ -1,4 +1,4 @@
-# Manual config done so far
+# Manual previously done
 
 ## Packages
 
@@ -9,6 +9,15 @@
 - proton vpn
 - proton drive cli
 - proton authenticator
+- Node manager
+
+# Div
+
+- .bashrc aliase for vpn
+- ssh-agent
+- MTU package size 1420
+- service for autostart vpn
+
 
 ### ToDo
 

@@ -1,18 +1,18 @@
 ---
-- name: Configure Lenovo Ideapad with Fedora
+- name: Configure Lenovo Ideapad with Ubuntu
   hosts: localhost
   become: true
   tasks:
     - name: Update package list
-      dnf:
+      apt:
         update_cache: yes
 
     - name: Upgrade all packages to the latest version
-      dnf:
+      apt:
         upgrade: dist
 
     # - name: Install essential packages
-    #   dnf:
+    #   apt:
     #     name:
     #       - gcc
     #       - g++
@@ -23,5 +23,5 @@
     #     state: present
 
     - name: Clean up unused packages
-      dnf:
+      apt:
         autoremove: yes
