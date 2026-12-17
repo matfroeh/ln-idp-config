@@ -1,0 +1,10 @@
+[Unit]
+Description=Disable suspect CPU core 5 threads
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo 0 > /sys/devices/system/cpu/cpu10/online; echo 0 > /sys/devices/system/cpu/cpu11/online'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

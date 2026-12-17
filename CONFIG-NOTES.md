@@ -17,7 +17,8 @@
 - ssh-agent
 - MTU package size 1420
 - service for autostart vpn
-
+- git config name, email
+- git config --global core.editor "code --wait"   
 
 ### ToDo
 

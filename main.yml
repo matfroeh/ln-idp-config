@@ -1,27 +1,14 @@
 ---
-- name: Configure Lenovo Ideapad with Ubuntu
+- name: Fix failing core of Lenovo Ideapad Slim 3
+  tags: cpu_fix
   hosts: localhost
   become: true
-  tasks:
-    - name: Update package list
-      apt:
-        update_cache: yes
+  roles:
+    - cpu_fix
 
-    - name: Upgrade all packages to the latest version
-      apt:
-        upgrade: dist
-
-    # - name: Install essential packages
-    #   apt:
-    #     name:
-    #       - gcc
-    #       - g++
-    #       - curl
-    #       - git
-    #       - vim
-    #       - htop
-    #     state: present
-
-    - name: Clean up unused packages
-      apt:
-        autoremove: yes
+- name: Install basic packages
+  tags: basic_packages
+  hosts: localhost
+  become: true
+  roles:
+    - basic_packages

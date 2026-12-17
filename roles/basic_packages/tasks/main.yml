@@ -1,0 +1,43 @@
+---
+- name: Install basic packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - git
+      - git-lfs
+      - python3-pip
+      - python3-venv
+      - build-essential
+      - tree
+      - jq
+      - tcpdump
+    # To be completed with other packages as needed
+
+- name: Check if VS code is already installed
+  ansible.builtin.stat:
+    path: /usr/share/code/bin/code
+  register: basic_packages_vscode
+
+- name: Install VS code
+  when: not basic_packages_vscode.stat.exists
+  block:
+    - name: Download VS code .deb package
+      ansible.builtin.get_url:
+        url: https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64
+        dest: /tmp/vscode.deb
+        mode: "0644"
+
+    - name: Disable prompts to automatically install repo and key
+      ansible.builtin.command: |
+        echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
+      changed_when: false
+
+    - name: Install VS code .deb package
+      ansible.builtin.apt:
+        deb: /tmp/vscode.deb
+        state: present
+
+    - name: Remove VS code .deb package
+      ansible.builtin.file:
+        path: /tmp/vscode.deb
+        state: absent

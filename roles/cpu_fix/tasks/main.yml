@@ -1,0 +1,20 @@
+---
+- name: Install cpu offline service
+  block:
+    - name: Copy cpu-offline.service to /etc/systemd/system/
+      ansible.builtin.copy:
+        src: files/cpu-offline.service
+        dest: /etc/systemd/system/cpu-offline.service
+        mode: "0644"
+
+    - name: Enable and start cpu-offline.service
+      ansible.builtin.systemd:
+        name: cpu-offline.service
+        enabled: true
+        state: started
+
+- name: Install script for suspend mode fix
+  ansible.builtin.copy:
+    src: files/core5.sh
+    dest: /usr/lib/systemd/system-sleep/core5.sh^
+    mode: "0755"
