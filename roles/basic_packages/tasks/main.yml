@@ -13,6 +13,7 @@
       - tcpdump
       - ca-certificates
       - curl
+      - vim
     # To be completed with other packages as needed
 
 - name: Check if VS code is already installed
@@ -44,20 +45,32 @@
         path: /tmp/vscode.deb
         state: absent
 
-- name: Check if Docker is already installed
-  ansible.builtin.stat:
-    path: /usr/bin/docker
-  register: basic_packages_docker
+- name: Add Docker apt repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: amd64
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
 
-- name: Install Docker
-  when: not basic_packages_docker.stat.exists
-  block:
-    - name: Add Docker apt repository
-      ansible.builtin.deb822_repository:
-        name: docker
-        types: deb
-        uris: https://download.docker.com/linux/ubuntu
-        suites: ansible_facts['distribution_release']
-        components: stable
-        architectures: amd64
-        signed_by: https://download.docker.com/linux/ubuntu/gpg
+- name: Install Docker packages
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+
+- name: Create Docker group
+  ansible.builtin.group:
+    name: docker
+    state: present
+
+- name: Add user to Docker group
+  ansible.builtin.user:
+    name: "{{ default_user }}"
+    groups: docker
+    append: true

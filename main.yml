@@ -13,9 +13,16 @@
   roles:
     - basic_packages
 
-- name: Run basic configurations
-  tags: basic_config
+- name: Install user specific packages
+  tags: user_packages
   hosts: localhost
   become: true
   roles:
-    - basic_config
+    - user_packages
+
+- name: Run user configurations
+  tags: user_config
+  hosts: localhost
+  become: true
+  roles:
+    - user_config

@@ -24,3 +24,7 @@
         name: init.defaultBranch
         scope: global
         value: main
+
+- name: Install and configure Powerlevel10k
+  ansible.builtin.include_tasks:
+    file: powerlevel10k.yml

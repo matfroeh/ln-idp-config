@@ -1,4 +1,9 @@
 ---
+default_user: "mat"
+home_dir: "/home/{{ default_user }}"
+
 git_user_name: "matfroeh"
 git_user_email: "158718248+matfroeh@users.noreply.github.com"
 git_editor: "code --wait"
+
+powerlevel10k_version: "v1.21.0"

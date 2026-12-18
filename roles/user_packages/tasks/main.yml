@@ -1,0 +1,38 @@
+- name: Check if Brave browser is already installed
+  ansible.builtin.stat:
+    path: /usr/bin/brave-browser
+  register: user_packages_brave_installed
+
+- name: Install Brave browser
+  when: not user_packages_brave_installed.stat.exists
+  block:
+    - name: Download Brave browser installation script
+      ansible.builtin.get_url:
+        url: https://dl.brave.com/install.sh
+        dest: /tmp/brave-install.sh
+        mode: "0755"
+    - name: Run Brave browser installation script
+      ansible.builtin.command: /tmp/brave-install.sh
+      changed_when: true
+    - name: Check Brave browser binary exists
+      ansible.builtin.stat:
+        path: /usr/bin/brave-browser
+      register: user_packages_brave_binary_exists
+      failed_when: not user_packages_brave_binary_exists.stat.exists
+    - name: Remove Brave browser installation script
+      ansible.builtin.file:
+        path: /tmp/brave-install.sh
+        state: absent
+
+- name: Install user specific apt packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - vlc
+      - libxvidcore4 # MPEG-4 video codec library
+      - libfaac0t64 # AAC audio codec library
+
+- name: Install user specific snap packages
+  community.general.snap:
+    name:
+      - irfanview
