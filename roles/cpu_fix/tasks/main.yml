@@ -7,6 +7,10 @@
         dest: /etc/systemd/system/cpu-offline.service
         mode: "0644"
 
+    - name: Reload systemd daemon
+      ansible.builtin.systemd:
+        daemon_reload: true
+
     - name: Enable and start cpu-offline.service
       ansible.builtin.systemd:
         name: cpu-offline.service

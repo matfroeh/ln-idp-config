@@ -33,6 +33,8 @@
   when: powerlevel10k_version != user_config_powerlevel10k_latest_version.stdout
 
 - name: Install Powerlevel10k
+  become: true
+  become_user: "{{ default_user }}"
   when: not user_config_powerlevel10k_installed.stat.exists
   ansible.builtin.git:
     repo: https://github.com/romkatv/powerlevel10k.git
@@ -41,12 +43,69 @@
     version: "{{ powerlevel10k_version }}"
   changed_when: true
 
+- name: Ensure fonts directory exists
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/fonts"
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: "{{ default_user }}"
+
+- name: Download Meslo Nerd Font
+  when: not user_config_powerlevel10k_installed.stat.exists
+  ansible.builtin.get_url:
+    url: "{{ item }}"
+    dest: "{{ home_dir }}/.local/share/fonts/{{ item | basename }}"
+    mode: "0644"
+  become: true
+  become_user: "{{ default_user }}"
+  loop:
+    - https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Regular.ttf
+    - https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold.ttf
+    - https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Italic.ttf
+    - https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold%20Italic.ttf
+  register: user_config_fonts_downloaded
+  changed_when: user_config_fonts_downloaded is changed
+
+- name: Update font cache
+  when: user_config_fonts_downloaded is changed # noqa: no-handler
+  ansible.builtin.command: fc-cache -f -v
+  become: true
+  become_user: "{{ default_user }}"
+  changed_when: true
+
 - name: Set ZSH_THEME to powerlevel10k/powerlevel10k in .zshrc
   ansible.builtin.lineinfile:
     path: "{{ home_dir }}/.zshrc"
     regexp: "^ZSH_THEME="
     line: 'ZSH_THEME="powerlevel10k/powerlevel10k"'
     backrefs: true
+
+- name: Set .zshrc to enable Powerlevel10k instant prompt
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.zshrc"
+    block: |
+      # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+      # Initialization code that may require console input (password prompts, [y/n]
+      # confirmations, etc.) must go above this block; everything else may go below.
+      if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+        source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+      fi
+    marker_begin: "# >>> POWERLEVEL10K INSTANT PROMPT BEGIN >>>"
+    marker_end: "# <<< POWERLEVEL10K INSTANT PROMPT END <<<"
+    insertbefore: BOF
+    append_newline: true
+
+- name: Set .zshrc to use .p10k.zsh configuration file
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.zshrc"
+    block: |
+      # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+      [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+    marker_begin: "# >>> POWERLEVEL10K CONFIG BEGIN >>>"
+    marker_end: "# <<< POWERLEVEL10K CONFIG END <<<"
+    insertbefore: EOF
+    append_newline: true
 
 - name: Ensure zsh is listesd in /etc/shells
   ansible.builtin.lineinfile:
