@@ -107,6 +107,14 @@
     insertbefore: EOF
     append_newline: true
 
+- name: Copy .p10k.zsh configuration file
+  ansible.builtin.copy:
+    src: files/p10k.zsh
+    dest: "{{ home_dir }}/.p10k.zsh"
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: "0644"
+
 - name: Ensure zsh is listesd in /etc/shells
   ansible.builtin.lineinfile:
     path: /etc/shells
