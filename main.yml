@@ -6,6 +6,13 @@
   roles:
     - cpu_fix
 
+- name: Run pre-configuration tasks
+  tags: pre_config
+  hosts: localhost
+  become: true
+  roles:
+    - pre_config
+
 - name: Install basic packages
   tags: basic_packages
   hosts: localhost

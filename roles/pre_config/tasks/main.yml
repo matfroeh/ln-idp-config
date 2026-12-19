@@ -1,0 +1,74 @@
+---
+- name: Set MTU to 1420 for WLAN interface
+  block:
+    - name: Get active connection name for the WLAN interface
+      ansible.builtin.command: nmcli -g GENERAL.CONNECTION device show "{{ wlan_interface }}"
+      register: pre_config_wlan_conn
+      changed_when: false
+
+    - name: Get current MTU setting of the connection
+      ansible.builtin.command: nmcli -g 802-11-wireless.mtu connection show "{{ pre_config_wlan_conn.stdout }}"
+      register: pre_config_wlan_mtu_cfg
+      changed_when: false
+
+    - name: Persist MTU 1420 in the NetworkManager profile
+      ansible.builtin.command: nmcli connection modify "{{ pre_config_wlan_conn.stdout }}" 802-11-wireless.mtu 1420
+      when: pre_config_wlan_mtu_cfg.stdout != "1420"
+      changed_when: pre_config_wlan_mtu_cfg.stdout != "1420"
+
+    - name: Read the live MTU of the WLAN interface
+      ansible.builtin.command: cat /sys/class/net/wlp2s0/mtu
+      register: pre_config_wlan_mtu_live
+      changed_when: false
+
+    - name: Apply MTU 1420 immediately
+      ansible.builtin.command: ip link set dev "{{ wlan_interface }}" mtu 1420
+      when: pre_config_wlan_mtu_live.stdout != "1420"
+      changed_when: pre_config_wlan_mtu_cfg.stdout != "1420"
+
+- name: Set up firewall with ufw
+  block:
+    - name: Install ufw
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+
+    - name: Set default incoming policy to deny
+      community.general.ufw:
+        default: deny
+        direction: incoming
+
+    - name: Set default outgoing policy to allow
+      community.general.ufw:
+        default: allow
+        direction: outgoing
+
+    - name: Set default routed policy to deny
+      community.general.ufw:
+        default: deny
+        direction: routed
+
+    - name: Allow SSH from LAN only
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        from_ip: "{{ lan_subnet }}"
+        comment: SSH from LAN
+      when: ufw_allow_ssh_from_lan | bool
+
+    - name: Allow HTTP from LAN only
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+        from_ip: "{{ lan_subnet }}"
+        comment: HTTP from LAN
+
+    - name: Set logging to low
+      community.general.ufw:
+        logging: low
+
+    - name: Enable ufw
+      community.general.ufw:
+        state: enabled

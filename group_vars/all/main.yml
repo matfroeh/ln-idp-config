@@ -2,6 +2,10 @@
 default_user: "mat"
 home_dir: "/home/{{ default_user }}"
 
+lan_subnet: 192.168.0.0/24
+ufw_allow_ssh_from_lan: true
+wlan_interface: "wlp2s0"
+
 git_user_name: "matfroeh"
 git_user_email: "158718248+matfroeh@users.noreply.github.com"
 git_editor: "code --wait"
