@@ -112,6 +112,13 @@
     insertbefore: EOF
     append_newline: true
 
+- name: Enable Oh My Zsh Git and SSH-Agent plugins
+  ansible.builtin.lineinfile:
+    path: "{{ home_dir }}/.zshrc"
+    regexp: "^plugins="
+    line: "plugins=(git ssh-agent)"
+    insertbefore: "^source \\$ZSH/oh-my-zsh.sh"
+
 - name: Copy .p10k.zsh configuration file
   ansible.builtin.copy:
     src: files/p10k.zsh
@@ -119,6 +126,17 @@
     owner: "{{ default_user }}"
     group: "{{ default_user }}"
     mode: "0644"
+
+- name: Copy custom files to Oh My Zsh custom directory
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ home_dir }}/.oh-my-zsh/custom/{{ item | basename }}"
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: "0644"
+  loop:
+    - files/custom_aliases.zsh
+    - files/custom_settings.zsh
 
 - name: Ensure zsh is listesd in /etc/shells
   ansible.builtin.lineinfile:
