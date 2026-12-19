@@ -1,6 +1,5 @@
 - name: Install zsh
   ansible.builtin.apt:
-    update_cache: true
     name: zsh
 
 - name: Check if Oh My Zsh is already installed
@@ -73,6 +72,12 @@
   become: true
   become_user: "{{ default_user }}"
   changed_when: true
+
+- name: Add local bin to PATH in .zshrc
+  ansible.builtin.lineinfile:
+    path: "{{ home_dir }}/.zshrc"
+    regexp: "^# export PATH= | ^export PATH="
+    line: 'export PATH="$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH"'
 
 - name: Set ZSH_THEME to powerlevel10k/powerlevel10k in .zshrc
   ansible.builtin.lineinfile:
