@@ -30,8 +30,18 @@
       - vlc
       - libxvidcore4 # MPEG-4 video codec library
       - libfaac0t64 # AAC audio codec library
+      - nomacs
 
-- name: Install user specific snap packages
-  community.general.snap:
-    name:
-      - irfanview
+- name: Set Nomacs as default image viewer
+  become: true
+  become_user: "{{ default_user }}"
+  ansible.builtin.shell: |
+    set -eou
+    for t in image/jpeg image/jpg image/png image/gif image/webp; do
+      xdg-mime default org.nomacs.ImageLounge.desktop "${t}"
+      echo "${t}"
+    done
+  args:
+    executable: /bin/bash
+  changed_when: false
+# TODO: Set vlc as default video viewer
