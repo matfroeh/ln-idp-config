@@ -1,1 +1,75 @@
-# install pass-cli: curl -fsSL https://proton.me/download/pass-cli/install.sh | bash
+---
+- name: Install Proton VPN
+  block:
+    - name: Download Proton VPN deb package
+      ansible.builtin.get_url:
+        url: "{{ proton_vpn_deb_dl }}"
+        dest: /tmp/proton-vpn.deb
+        mode: "0644"
+
+    - name: Install Proton VPN deb package
+      ansible.builtin.apt:
+        deb: /tmp/proton-vpn.deb
+        state: present
+
+    - name: Install GUI and CLI of Proton VPN
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - proton-vpn-gnome-desktop
+        state: present
+
+- name: Check if Proton Pass CLI is installed for default user
+  ansible.builtin.stat:
+    path: "{{ home_dir }}/.local/bin/pass-cli"
+  register: proton_pass_cli_present
+
+- name: Install Proton Pass CLI
+  when: not proton_pass_cli_present.stat.exists
+  become: true
+  become_user: "{{ default_user }}"
+  block:
+    - name: Download installer script
+      ansible.builtin.get_url:
+        url: https://proton.me/download/pass-cli/install.sh
+        dest: /tmp/proton-pass-cli-installer.sh
+        mode: "0754"
+    - name: Install Pass CLI
+      ansible.builtin.command:
+        cmd: /tmp/proton-pass-cli-installer.sh
+        creates: "{{ home_dir }}/.local/bin/pass-cli"
+
+- name: Install Proton Drive CLI in default user home
+  become: true
+  become_user: "{{ default_user }}"
+  block:
+    - name: Download Proton Drive CLI
+      ansible.builtin.get_url:
+        url: "{{ proton_drive_cli_dl }}"
+        dest: "{{ home_dir }}/Apps"
+        mode: "0754"
+
+- name: Check if Rclone is installed
+  ansible.builtin.stat:
+    path: "/usr/bin/rclone"
+  register: proton_rclone_present
+
+- name: Install Rclone
+  # when: not proton_rclone_present.stat.exists
+  block:
+    - name: Download installer script
+      ansible.builtin.get_url:
+        url: https://rclone.org/install.sh
+        dest: /tmp/rclone-installer.sh
+        mode: "0754"
+    - name: Install Pass CLI
+      ansible.builtin.command:
+        cmd: /tmp/rclone-installer.sh
+        creates: "/usr/bin/rclone"
+
+- name: Inform user about required manual configurations tasks
+  ansible.builtin.debug:
+    msg: |
+      "- Run 'rclone config' to set up new remote ProtonDrive"
+      "- Disable caching in advanced config options."
+      "- Mount with: rclone mount ProtonDrive: ~/ProtonDrive/ --vfs-cache-mode full &"

@@ -1,5 +1,5 @@
 ---
-- name: Fix failing core of Lenovo Ideapad Slim 3
+- name: Fix failing core of Lenovo Ideapad Slim 3 before anything else
   tags: cpu_fix
   hosts: localhost
   become: true
@@ -33,3 +33,10 @@
   become: true
   roles:
     - user_config
+
+- name: Install Proton Suite
+  tags: proton
+  hosts: localhost
+  become: true
+  roles:
+    - proton

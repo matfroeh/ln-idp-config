@@ -40,11 +40,6 @@
         deb: /tmp/vscode.deb
         state: present
 
-    - name: Remove VS code .deb package
-      ansible.builtin.file:
-        path: /tmp/vscode.deb
-        state: absent
-
 - name: Add Docker apt repository
   ansible.builtin.deb822_repository:
     name: docker
