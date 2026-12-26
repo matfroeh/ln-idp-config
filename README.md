@@ -1,5 +1,16 @@
 # ln-idp-config
 
+> [!WARNING]
+> **This is my personal setup, tailored to one particular laptop and user. Don't run it unchanged on your machine.**
+>
+> In particular, the `cpu_fix` role **permanently takes CPU threads 10 and 11 offline** to work around a faulty core in my laptop. On any other machine this disables healthy hardware, or fails if there are fewer than 12 threads.
+>
+> `bootstrap.sh` runs every role, including this one. To reuse the playbook, clone it, adjust the [settings](group_vars/all/main.yml) and skip the fix:
+>
+> ```bash
+> ansible-playbook main.yml -K --skip-tags cpu_fix
+> ```
+
 Ansible playbook that sets up a freshly installed Ubuntu laptop: system fixes, firewall, development tools, desktop apps, shell and the Proton suite. It runs locally on the machine being configured.
 
 Developed for Ubuntu 26.04 on a Lenovo IdeaPad Slim 3 (amd64).
@@ -23,12 +34,12 @@ Check these, especially on different hardware or for a different user.
 
 **Hardware-specific parts:**
 
-- The `cpu_fix` role takes CPU threads 10 and 11 offline because one core of this particular laptop is faulty. **Skip it on any other machine** with `--skip-tags cpu_fix`.
+- Skip the `cpu_fix` role on any other machine, see the warning above.
 - The `pre_config` role requires an active Wi-Fi connection on `wlan_interface`.
 
 ## Quick start
 
-You need a user with `sudo` rights, an internet connection and a GitHub account with access to this repository.
+You need a user with `sudo` rights, an internet connection and a GitHub account.
 
 Copy [bootstrap.sh](bootstrap.sh) to the new machine and run it:
 
