@@ -52,6 +52,7 @@
 
 - name: Install Docker packages
   ansible.builtin.apt:
+    update_cache: true
     name:
       - docker-ce
       - docker-ce-cli

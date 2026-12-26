@@ -8,6 +8,8 @@
   register: user_config_oh_my_zsh_installed
 
 - name: Install Oh My Zsh
+  become: true
+  become_user: "{{ default_user }}"
   when: not user_config_oh_my_zsh_installed.stat.exists
   ansible.builtin.shell: |
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended

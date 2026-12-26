@@ -1,5 +1,7 @@
 ---
 - name: Configure Git
+  become: true
+  become_user: "{{ default_user }}"
   block:
     - name: Configure git username
       community.general.git_config:

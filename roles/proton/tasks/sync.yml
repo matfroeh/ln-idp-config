@@ -1,5 +1,5 @@
 ---
-# Scheduled Proton Drive sync via rclone, see proton-sync.md
+# Scheduled Proton Drive sync via rclone, see README.md
 - name: Install Proton Drive sync script and systemd user units
   become: true
   become_user: "{{ default_user }}"

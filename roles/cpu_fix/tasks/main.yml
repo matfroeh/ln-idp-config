@@ -20,5 +20,5 @@
 - name: Install script for suspend mode fix
   ansible.builtin.copy:
     src: files/core5.sh
-    dest: /usr/lib/systemd/system-sleep/core5.sh^
+    dest: /usr/lib/systemd/system-sleep/core5.sh
     mode: "0755"
