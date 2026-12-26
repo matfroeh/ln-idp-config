@@ -31,9 +31,11 @@
         mode: "0644"
 
     - name: Disable prompts to automatically install repo and key
-      ansible.builtin.command: |
-        echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
-      changed_when: false
+      ansible.builtin.debconf:
+        name: code
+        question: code/add-microsoft-repo
+        vtype: boolean
+        value: "true"
 
     - name: Install VS code .deb package
       ansible.builtin.apt:

@@ -52,7 +52,7 @@
         url: https://rclone.org/install.sh
         dest: /tmp/rclone-installer.sh
         mode: "0754"
-    - name: Install Pass CLI
+    - name: Run Rclone installer script
       ansible.builtin.command:
         cmd: /tmp/rclone-installer.sh
         creates: "/usr/bin/rclone"

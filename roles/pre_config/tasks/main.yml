@@ -17,14 +17,14 @@
       changed_when: pre_config_wlan_mtu_cfg.stdout != "1420"
 
     - name: Read the live MTU of the WLAN interface
-      ansible.builtin.command: cat /sys/class/net/wlp2s0/mtu
+      ansible.builtin.command: cat "/sys/class/net/{{ wlan_interface }}/mtu"
       register: pre_config_wlan_mtu_live
       changed_when: false
 
     - name: Apply MTU 1420 immediately
       ansible.builtin.command: ip link set dev "{{ wlan_interface }}" mtu 1420
       when: pre_config_wlan_mtu_live.stdout != "1420"
-      changed_when: pre_config_wlan_mtu_cfg.stdout != "1420"
+      changed_when: true
 
 - name: Set up firewall with ufw
   block:

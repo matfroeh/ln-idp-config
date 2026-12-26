@@ -24,7 +24,7 @@ Check these, especially on different hardware or for a different user.
 **Hardware-specific parts:**
 
 - The `cpu_fix` role takes CPU threads 10 and 11 offline because one core of this particular laptop is faulty. **Skip it on any other machine** with `--skip-tags cpu_fix`.
-- The `pre_config` role requires an active Wi-Fi connection. It also has `wlp2s0` hard-coded in one task, so change that along with `wlan_interface`.
+- The `pre_config` role requires an active Wi-Fi connection on `wlan_interface`.
 
 ## Quick start
 

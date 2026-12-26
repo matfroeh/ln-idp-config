@@ -36,7 +36,7 @@
   become: true
   become_user: "{{ default_user }}"
   ansible.builtin.shell: |
-    set -eou
+    set -euo pipefail
     for t in image/jpeg image/jpg image/png image/gif image/webp; do
       xdg-mime default org.nomacs.ImageLounge.desktop "${t}"
       echo "${t}"
