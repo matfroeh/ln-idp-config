@@ -1,0 +1,10 @@
+[Unit]
+Description=Proton sync: share
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Unit=proton-sync@share.service
+
+[Install]
+WantedBy=timers.target

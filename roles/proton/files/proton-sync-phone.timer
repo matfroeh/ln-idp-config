@@ -1,0 +1,10 @@
+[Unit]
+Description=Proton sync: phone uploads
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+Unit=proton-sync@phone.service
+
+[Install]
+WantedBy=timers.target

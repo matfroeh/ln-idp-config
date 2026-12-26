@@ -1,0 +1,6 @@
+[Unit]
+Description=Proton Drive sync job: %i
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/proton-sync.sh %i

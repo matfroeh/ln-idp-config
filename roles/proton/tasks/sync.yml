@@ -1,0 +1,62 @@
+---
+# Scheduled Proton Drive sync via rclone, see proton-sync.md
+- name: Install Proton Drive sync script and systemd user units
+  become: true
+  become_user: "{{ default_user }}"
+  block:
+    - name: Ensure script and unit directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ home_dir }}/.local/bin"
+        - "{{ home_dir }}/.config/systemd/user"
+
+    - name: Copy sync script
+      ansible.builtin.copy:
+        src: proton-sync.sh
+        dest: "{{ home_dir }}/.local/bin/proton-sync.sh"
+        mode: "0755"
+
+    - name: Copy service template and timers
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ home_dir }}/.config/systemd/user/{{ item }}"
+        mode: "0644"
+      loop:
+        - proton-sync@.service
+        - proton-sync-share.timer
+        - proton-sync-phone.timer
+        - proton-sync-backup.timer
+
+# Off by default: dry-run the jobs first, the share and backup jobs delete
+# files on the remote to mirror the local folders.
+- name: Enable Proton Drive sync timers
+  when: proton_sync_enabled | bool
+  block:
+    - name: Keep user timers running when not logged in
+      ansible.builtin.command:
+        cmd: "loginctl enable-linger {{ default_user }}"
+        creates: "/var/lib/systemd/linger/{{ default_user }}"
+
+    - name: Look up default user
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ default_user }}"
+
+    - name: Enable and start timers
+      become: true
+      become_user: "{{ default_user }}"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ getent_passwd[default_user][1] }}"
+      ansible.builtin.systemd_service:
+        name: "proton-sync-{{ item }}.timer"
+        scope: user
+        daemon_reload: true
+        enabled: true
+        state: started
+      loop:
+        - share
+        - phone
+        - backup

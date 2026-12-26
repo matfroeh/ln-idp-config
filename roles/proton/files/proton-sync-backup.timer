@@ -1,0 +1,11 @@
+[Unit]
+Description=Proton sync: daily backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=15min
+Unit=proton-sync@backup.service
+
+[Install]
+WantedBy=timers.target

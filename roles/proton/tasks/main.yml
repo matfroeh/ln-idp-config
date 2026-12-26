@@ -39,16 +39,6 @@
         cmd: /tmp/proton-pass-cli-installer.sh
         creates: "{{ home_dir }}/.local/bin/pass-cli"
 
-- name: Install Proton Drive CLI in default user home
-  become: true
-  become_user: "{{ default_user }}"
-  block:
-    - name: Download Proton Drive CLI
-      ansible.builtin.get_url:
-        url: "{{ proton_drive_cli_dl }}"
-        dest: "{{ home_dir }}/Apps"
-        mode: "0754"
-
 - name: Check if Rclone is installed
   ansible.builtin.stat:
     path: "/usr/bin/rclone"
@@ -67,9 +57,13 @@
         cmd: /tmp/rclone-installer.sh
         creates: "/usr/bin/rclone"
 
+- name: Set up scheduled Proton Drive sync
+  ansible.builtin.import_tasks:
+    file: sync.yml
+
 - name: Inform user about required manual configurations tasks
   ansible.builtin.debug:
     msg: |
       "- Run 'rclone config' to set up new remote ProtonDrive"
-      "- Disable caching in advanced config options."
-      "- Mount with: rclone mount ProtonDrive: ~/ProtonDrive/ --vfs-cache-mode full &"
+      "- Dry-run each job: ~/.local/bin/proton-sync.sh share|phone|backup --dry-run"
+      "- Then enable the timers: set proton_sync_enabled to true and rerun with --tags proton"
