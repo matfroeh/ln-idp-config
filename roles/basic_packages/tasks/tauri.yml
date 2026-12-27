@@ -1,0 +1,113 @@
+---
+# Everything needed to build Tauri apps for Linux and Android
+# https://tauri.app/start/prerequisites/
+
+- name: Add NodeSource apt repository
+  ansible.builtin.deb822_repository:
+    name: nodesource
+    types: deb
+    uris: "https://deb.nodesource.com/node_{{ nodejs_major_version }}.x"
+    suites: nodistro
+    components: main
+    architectures: amd64
+    signed_by: https://deb.nodesource.com/gpgkey/nodesource.gpg.key
+
+- name: Install Tauri build packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - nodejs # includes npm
+      - rustup
+      - openjdk-21-jdk-headless
+      - unzip
+      - android-sdk-platform-tools-common # USB access to Android phones
+      # Libraries for the Linux desktop version
+      - pkg-config
+      - libwebkit2gtk-4.1-dev
+      - libxdo-dev
+      - libssl-dev
+      - libayatana-appindicator3-dev
+      - librsvg2-dev
+
+- name: Set up Rust
+  become: true
+  become_user: "{{ default_user }}"
+  block:
+    - name: Install stable Rust toolchain
+      ansible.builtin.command:
+        cmd: rustup default stable
+        creates: "{{ home_dir }}/.rustup/toolchains/stable-*"
+
+    - name: Add Android targets to Rust
+      ansible.builtin.command:
+        argv:
+          - rustup
+          - target
+          - add
+          - aarch64-linux-android
+          - armv7-linux-androideabi
+          - i686-linux-android
+          - x86_64-linux-android
+      register: basic_packages_rust_targets
+      changed_when: "'downloading component' in basic_packages_rust_targets.stderr"
+
+- name: Set up Android SDK
+  become: true
+  become_user: "{{ default_user }}"
+  vars:
+    basic_packages_sdkmanager: "{{ android_sdk_dir }}/cmdline-tools/latest/bin/sdkmanager"
+  block:
+    - name: Check if Android command line tools are already installed
+      ansible.builtin.stat:
+        path: "{{ basic_packages_sdkmanager }}"
+      register: basic_packages_sdkmanager_installed
+
+    - name: Install Android command line tools
+      when: not basic_packages_sdkmanager_installed.stat.exists
+      block:
+        - name: Create Android SDK directory
+          ansible.builtin.file:
+            path: "{{ android_sdk_dir }}/cmdline-tools"
+            state: directory
+            mode: "0755"
+
+        - name: Download Android command line tools
+          ansible.builtin.get_url:
+            url: "{{ android_cmdline_tools_dl }}"
+            checksum: "{{ android_cmdline_tools_checksum }}"
+            dest: /tmp/android-cmdline-tools.zip
+            mode: "0644"
+
+        - name: Extract Android command line tools
+          ansible.builtin.unarchive:
+            src: /tmp/android-cmdline-tools.zip
+            dest: "{{ android_sdk_dir }}/cmdline-tools"
+            remote_src: true
+
+        # sdkmanager only works from a directory named "latest" or its version
+        - name: Move Android command line tools to the expected directory
+          ansible.builtin.command:
+            cmd: mv cmdline-tools latest
+            chdir: "{{ android_sdk_dir }}/cmdline-tools"
+            creates: "{{ basic_packages_sdkmanager }}"
+
+        - name: Remove Android command line tools archive
+          ansible.builtin.file:
+            path: /tmp/android-cmdline-tools.zip
+            state: absent
+
+    # Running this accepts Google's terms: https://developer.android.com/studio/terms
+    - name: Accept Android SDK licences
+      ansible.builtin.command:
+        cmd: "{{ basic_packages_sdkmanager }} --licenses"
+        stdin: "{{ 'y\n' * 20 }}"
+        creates: "{{ android_sdk_dir }}/licenses/android-sdk-license"
+
+    - name: Install Android SDK packages
+      ansible.builtin.command:
+        argv:
+          - "{{ basic_packages_sdkmanager }}"
+          - --install
+          - "{{ item }}"
+        creates: "{{ android_sdk_dir }}/{{ item | replace(';', '/') }}"
+      loop: "{{ android_sdk_packages }}"
