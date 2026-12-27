@@ -29,8 +29,12 @@ Check these, especially on different hardware or for a different user.
 | `wlan_interface` | Wi-Fi interface, see `ip link` | `wlp2s0` |
 | `git_user_name`, `git_user_email`, `git_editor` | Git configuration | |
 | `powerlevel10k_version` | Zsh theme version | |
+| `nodejs_major_version` | Node.js release line from NodeSource | `24` |
+| `android_sdk_dir`, `android_sdk_packages`, `android_cmdline_tools_*` | Android SDK location, packages and installer, matching what Tauri expects | |
 | `proton_vpn_deb_dl` | Proton VPN repository package | |
 | `proton_sync_enabled` | Enable the Proton Drive sync timers | `false` |
+
+**Licences:** the `basic_packages` role accepts the [Android SDK terms](https://developer.android.com/studio/terms) for you. It downloads several GB for the Tauri tools.
 
 **Hardware-specific parts:**
 
@@ -73,7 +77,7 @@ Roles run in this order.
 | --- | --- |
 | `cpu_fix` | Takes the faulty core offline at boot and installs a suspend/resume workaround |
 | `pre_config` | Sets the Wi-Fi MTU to 1420 (works around an MTU black hole at the current provider). Enables `ufw`: incoming denied except HTTP (and optionally SSH) from the LAN |
-| `basic_packages` | Git, Git LFS, Python tooling, build tools, `curl`, `jq`, `vim` and other CLI tools; VS Code; Docker, and adds the user to the `docker` group |
+| `basic_packages` | Git, Git LFS, Python tooling, build tools, `curl`, `jq`, `vim` and other CLI tools; VS Code; Docker, and adds the user to the `docker` group; Tauri development tools: Node.js, Rust, Java and the Android SDK |
 | `user_packages` | Brave, VLC, codecs, Nomacs (as default image viewer) |
 | `user_config` | Git settings, Zsh with Oh My Zsh and Powerlevel10k, Meslo Nerd Font, aliases and shell settings; makes Zsh the default shell |
 | `proton` | Proton VPN, Proton Pass CLI, rclone, Proton Drive sync script and systemd user units |

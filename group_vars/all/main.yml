@@ -12,6 +12,18 @@ git_editor: "code --wait"
 
 powerlevel10k_version: "v1.21.0"
 
+nodejs_major_version: "24"
+
+# Versions expected by Tauri 2.13
+android_sdk_dir: "{{ home_dir }}/Android/Sdk"
+android_sdk_packages:
+  - platform-tools
+  - platforms;android-37.0
+  - ndk;29.0.14206865
+# Same version as Tauri uses. Newer ones replace sdkmanager with a different program
+android_cmdline_tools_dl: "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
+android_cmdline_tools_checksum: "sha1:5fdcc763663eefb86a5b8879697aa6088b041e70"
+
 proton_vpn_deb_dl: "https://repo.protonvpn.com/debian/dists/stable/main/binary-all/protonvpn-stable-release_1.0.10_all.deb"
 proton_drive_cli_dl: "https://proton.me/download/drive/cli/0.9.0/linux-x64/proton-drive"
 

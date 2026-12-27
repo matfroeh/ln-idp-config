@@ -72,3 +72,7 @@
     name: "{{ default_user }}"
     groups: docker
     append: true
+
+- name: Install Tauri development tools
+  ansible.builtin.include_tasks:
+    file: tauri.yml
